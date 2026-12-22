@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "catalog": "deviations",
+  "deviations": [
+    {
+      "id": "DEV-001",
+      "title": "RDP stays enabled",
+      "deviatesFrom": "Veeam SCA: Remote Desktop Services (TermService) should be disabled",
+      "justification": "Operating model: Administration via RDP. RDP is hardened (NLA, TLS, encryption level High, no redirections, Remote Desktop Users only); session timeouts on all roles except the PAW (DEV-004).",
+      "appliesTo": "All roles",
+      "condition": "always"
+    },
+    {
+      "id": "DEV-002",
+      "title": "Local service accounts (Veeam, MSSQL or other services)",
+      "deviatesFrom": "Veeam SCA check \"Backup services should be running under the LocalSystem account\" if Veeam services use such an account; deviation from the default virtual service accounts (e.g. NT SERVICE\\MSSQL...) for other software",
+      "justification": "Optional local accounts for services (asked at the start, several possible). They get \"log on as a service\"; membership in Administrators only if chosen (required for accounts that run Veeam Backup & Replication services). The logon account of the service is changed manually (services.msc, SQL Server Configuration Manager).",
+      "appliesTo": "Veeam roles (not PAW)",
+      "condition": "module:Accounts:ServiceAccount"
+    },
+    {
+      "id": "DEV-003",
+      "title": "LocalAccountTokenFilterPolicy = 1 on all roles",
+      "deviatesFrom": "CIS WS2025 MS 18.4.1 (L1, \"Apply UAC restrictions to local accounts on network logons\"); STIG WN25-MS-000020 (domain member servers)",
+      "justification": "Design decision: In a workgroup, only local accounts exist. With the value 0, members of Administrators (other than the built-in Administrator) get a filtered token on network logons and cannot administer the system remotely. This blocks: Adding managed servers in VBR with a local account (Veeam KB4185); deploying the Veeam Recovery Orchestrator agent, the Veeam ONE agent / Veeam Analytics service and the VSPC management agent to the VBR server. The value is set on all roles, including the VBR server and the PAW, for a consistent operating model. Risk: A stolen password or hash of a local administrator can be used for remote administration (lateral movement). Mitigations: The built-in Administrator is disabled and denied network logon; use unique passwords per system; firewall rules are limited to the given remote addresses; SMB signing and encryption are enforced; use dedicated service accounts for agents.",
+      "appliesTo": "All roles",
+      "condition": "always"
+    },
+    {
+      "id": "DEV-004",
+      "title": "No idle timeouts on the PAW",
+      "deviatesFrom": "CIS 2.3.7.3 (InactivityTimeoutSecs), CIS 18.10.57.3.10.1 (MaxIdleTime), CIS 2.3.9.1 (AutoDisconnect), MaxDisconnectionTime",
+      "justification": "Way of working on the jump host: No automatic lock, disconnect or sign-out. AutoDisconnect (SMB) is not set either.",
+      "appliesTo": "PAW",
+      "condition": "role:PAW"
+    },
+    {
+      "id": "DEV-005",
+      "title": "Neutral logon notice, no DoD PKI",
+      "deviatesFrom": "STIG WN25-SO-000130 (DoD banner text), WN25-PK-000010 to -000030 (DoD certificates)",
+      "justification": "Not applicable outside the DoD. The script sets a neutral title and text (variables $LogonBannerTitle/$LogonBannerText at the top of the script).",
+      "appliesTo": "All roles",
+      "condition": "baseline:STIG"
+    },
+    {
+      "id": "DEV-006",
+      "title": "No Windows FIPS mode",
+      "deviatesFrom": "STIG WN25-SO-000360 (FIPSAlgorithmPolicy)",
+      "justification": "Windows FIPS mode is not enabled: The Veeam FIPS-compliant mode allows Kerberos only and is not compatible with a workgroup.",
+      "appliesTo": "All roles",
+      "condition": "baseline:STIG"
+    },
+    {
+      "id": "DEV-007",
+      "title": "Password never expires (created accounts)",
+      "deviatesFrom": "STIG WN25-00-000210 (passwords must expire), CIS 1.1.2 (max. 365 days)",
+      "justification": "Taken over from script v1.3; optional (question at the start).",
+      "appliesTo": "All roles",
+      "condition": "module:Accounts:PasswordNeverExpires"
+    },
+    {
+      "id": "DEV-008",
+      "title": "RDP sign-in for Remote Desktop Users only",
+      "deviatesFrom": "CIS 2.2.6 (Administrators, Remote Desktop Users)",
+      "justification": "Stricter than CIS: Administrators get RDP only through the Remote Desktop Users group (as in script v1.3). A CIS scanner may report this as a deviation.",
+      "appliesTo": "All roles",
+      "condition": "flag:RdpRestricted"
+    },
+    {
+      "id": "DEV-009",
+      "title": "Keep service SIDs in user rights",
+      "deviatesFrom": "CIS 2.2.x / STIG WN25-UR rules (exact assignment)",
+      "justification": "Per-service SIDs (NT SERVICE\\..., e.g. SQL Server), IIS application pools, Hyper-V VMs and Window Manager are granted by applications themselves and are not removed by the script. The report lists them per right. The STIG allows additional rights when an application requires them.",
+      "appliesTo": "All roles",
+      "condition": "flag:ServiceSidsKept"
+    },
+    {
+      "id": "DEV-010",
+      "title": "Script and catalog in a folder writable for users (e.g. C:\\Install)",
+      "deviatesFrom": "Safeguard of the script itself (no CIS/STIG rule); general principle of integrity of admin tools",
+      "justification": "Design decision: Customers usually run the script from C:\\Install. New folders below C:\\ inherit write permissions for Authenticated Users. A local user could replace the script or the catalog including its manifest; the values would then be set with administrator rights. The script checks the location, reports it and does not abort. The subfolder \"reports\" (run folders, journal, backups) is created and restricted to Administrators/SYSTEM. Recommendation: Protect the folder after copying or remove it after the run; run the script only on systems without other interactive users.",
+      "appliesTo": "All roles",
+      "condition": "flag:UntrustedLocation"
+    },
+    {
+      "id": "DEV-011",
+      "title": "Deny log on as a service: Guests and administrators",
+      "deviatesFrom": "STIG WN25-MS-000100 (on non-domain systems no account or group may be assigned \"Deny log on as a service\")",
+      "justification": "Design decision: CIS 2.2.17 (Guests) and the practice of v1.3 are followed. The new local administrators and the built-in Administrator are also denied this right, so that interactive administrator accounts cannot be used as service accounts. Service accounts created by the script are not affected. An SCC scan reports WN25-MS-000100 as a finding.",
+      "appliesTo": "All roles",
+      "condition": "always"
+    },
+    {
+      "id": "DEV-012",
+      "title": "Microsoft MAPS (cloud-delivered protection) disabled",
+      "deviatesFrom": "DISA Microsoft Defender Antivirus STIG WNDF-AV-000010 (join Microsoft MAPS; unclassified systems)",
+      "justification": "Design decision (taken over from script v1.3): \"Join Microsoft MAPS\" is disabled (VWH-DEF-003) and the local override is disabled (VWH-DEF-002). Consequence: cloud-delivered protection and block at first sight are not available. The ASR rules set by the script do not require cloud protection. The former basis (CIS Windows Server 2022 L2) no longer applies: CIS removed all Microsoft Defender Antivirus recommendations from the Windows Server 2025 benchmarks (now a separate CIS benchmark).",
+      "appliesTo": "All roles",
+      "condition": "always"
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 2,
+  "catalog": "defender-exclusions",
+  "description": "Microsoft Defender exclusions per Veeam component. Folders are never created; only existing paths and files are excluded. Processes with full path only. Whole folders are not added as process exclusions (processDirs are documentation only), because the KBs give no list for them.",
+  "sourcesVersion": {
+    "kb1999": "13.2 (as of 2026-04-29; applies to VBR 11 to 13.2 and Veeam Cloud Connect up to 13.2)",
+    "kb2046": "Veeam ONE 13 (as of 2026-01-05)",
+    "kb3074": "VB365 8.6 (as of 2025-05-02)",
+    "kb2763": "VRO 13.1 (as of 2024-05-28)",
+    "kb2644": "VSPC (as of 2026-03-13)",
+    "kb2034": "VAW 13.2 (as of 2026-08-19)",
+    "retrieved": "2026-12-17"
+  },
+  "rules": {
+    "createMissingFolders": false,
+    "processExclusionsFullPathOnly": true,
+    "folderProcessExclusions": "never (processDirs entries are documentation only)",
+    "wildcards": "never: The KB1999 entries with wildcards (FLR .flat files and veeam- .json files in SystemTemp, VeeamForeignSessionContext folders, five temporary-file extensions) are not used; add them manually in Windows Security if required.",
+    "optionalPaths": "only with consent (question at the start of an apply run, default no). C:\\VeeamFLR\\ (KB1999: optional): an excluded folder is also skipped by on-demand scans, so Veeam malware scanning (Scan Backup, SureBackup) with Microsoft Defender would not scan the mounted backups.",
+    "extensionSetsCondition": "localRepository: the repository extensions apply to the whole system; on the backup server and the Cloud Connect server they are only used if the server holds a local Windows backup repository (question at the start of an apply run, default no).",
+    "detection": "Roles are suggested by exact service display names. VRO: only the server service (the agent \"Veeam Orchestrator Agent for Backup\" runs on connected backup servers). Cloud Connect is not detected: its service runs on every backup server (v13). On a VRO server the embedded Veeam ONE is not suggested separately."
+  },
+  "sets": {
+    "infraCommon": {
+      "kb": "KB1999",
+      "note": "General folders for all Windows components of the backup infrastructure",
+      "paths": [
+        "%ProgramData%\\Veeam\\",
+        "%SystemRoot%\\Temp\\Veeam\\",
+        "%SystemRoot%\\Temp\\VeeamBackupTemp\\"
+      ]
+    },
+    "installerService": {
+      "kb": "KB1999",
+      "paths": [
+        "%SystemRoot%\\Veeam\\Backup\\"
+      ],
+      "processDirs": [
+        "%SystemRoot%\\Veeam\\Backup\\"
+      ]
+    },
+    "transport": {
+      "kb": "KB1999",
+      "note": "v12.3.2 and older: Program Files (x86); from v13: Program Files",
+      "paths": [
+        "%ProgramFiles(x86)%\\Veeam\\Backup Transport\\",
+        "%ProgramFiles%\\Veeam\\Backup Transport\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles(x86)%\\Veeam\\Backup Transport\\",
+        "%ProgramFiles%\\Veeam\\Backup Transport\\"
+      ]
+    },
+    "guestInteraction": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\Veeam Guest Interaction Service\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\Veeam Guest Interaction Service\\"
+      ]
+    },
+    "cdpProxy": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\CDP Proxy Service\\",
+        "C:\\VeeamCDP\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\CDP Proxy Service\\"
+      ],
+      "note": "Default CDP cache path C:\\VeeamCDP\\; add other paths as additional paths"
+    },
+    "vPowerNfs": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles(x86)%\\Veeam\\vPowerNFS\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles(x86)%\\Veeam\\vPowerNFS\\"
+      ],
+      "registryPaths": [
+        {
+          "key": "HKLM:\\SOFTWARE\\Wow6432Node\\Veeam\\Veeam NFS",
+          "value": "RootFolder"
+        }
+      ],
+      "note": "Add the Instant Recovery write cache of each mount server as an additional path"
+    },
+    "hyperVIntegration": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\Hyper-V Integration\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\Hyper-V Integration\\"
+      ]
+    },
+    "mountService": {
+      "kb": "KB1999",
+      "paths": [
+        "%CommonProgramFiles%\\Veeam\\Backup and Replication\\"
+      ],
+      "optionalPaths": [
+        {
+          "path": "C:\\VeeamFLR\\",
+          "option": "flr"
+        }
+      ],
+      "processDirs": [
+        "%CommonProgramFiles%\\Veeam\\Backup and Replication\\"
+      ],
+      "note": "C:\\VeeamFLR\\ is optional (KB1999) and only excluded with consent: an exclusion also stops on-demand malware scans of mounted backups (Scan Backup, SureBackup). Add the ArchiveIndex path as an additional path."
+    },
+    "threatHunter": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\Backup and Replication\\Threat Hunter\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\Backup and Replication\\Threat Hunter\\"
+      ]
+    },
+    "logBackupService": {
+      "kb": "KB1999",
+      "paths": [
+        "%CommonProgramFiles%\\Veeam\\Backup and Replication\\Log Backup Service\\"
+      ]
+    },
+    "wanAccelerator": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\WAN Accelerator Service\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\WAN Accelerator Service\\"
+      ],
+      "note": "Add the WAN cache path as an additional path"
+    },
+    "tape": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles(x86)%\\Veeam\\Backup Tape\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles(x86)%\\Veeam\\Backup Tape\\"
+      ]
+    },
+    "cloudGateway": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles(x86)%\\Veeam\\Backup Gate\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles(x86)%\\Veeam\\Backup Gate\\"
+      ]
+    },
+    "vbrServer": {
+      "kb": "KB1999",
+      "note": "Backup server (v13, KB1999). PostgreSQL only with a local configuration database (existence check). C:\\VeeamFLR\\ is optional (KB1999) and only excluded with consent: an exclusion also stops on-demand malware scans of mounted backups.",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%ProgramFiles%\\PostgreSQL\\",
+        "%SystemRoot%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "%SystemRoot%\\Temp\\VeeamBackup\\",
+        "%SystemRoot%\\Temp\\VeeamBackupTemp\\",
+        "%SystemRoot%\\Temp\\veeamdumprecorder\\"
+      ],
+      "optionalPaths": [
+        {
+          "path": "C:\\VeeamFLR\\",
+          "option": "flr"
+        }
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\",
+        "%ProgramFiles%\\PostgreSQL\\"
+      ],
+      "registryPaths": [
+        {
+          "key": "HKLM:\\SOFTWARE\\Veeam\\Veeam Backup Catalog",
+          "value": "CatalogPath"
+        },
+        {
+          "key": "HKLM:\\SOFTWARE\\Wow6432Node\\Veeam\\Veeam NFS",
+          "value": "RootFolder"
+        }
+      ],
+      "perUserPaths": [
+        "AppData\\Local\\Veeam\\Backup\\"
+      ]
+    },
+    "veeamOneAgentOnVbr": {
+      "kb": "KB2046",
+      "paths": [
+        "%SystemRoot%\\VeeamOneAgent\\",
+        "%SystemRoot%\\VeeamOneDeploymentService\\",
+        "%ProgramFiles%\\Veeam\\Veeam ONE\\Veeam Analytics Service\\",
+        "%ProgramData%\\Veeam\\Veeam ONE\\AnalyticsService\\"
+      ]
+    },
+    "enterpriseManager": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%ProgramData%\\Veeam\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\"
+      ],
+      "registryPaths": [
+        {
+          "key": "HKLM:\\SOFTWARE\\Veeam\\Veeam Backup Catalog",
+          "value": "CatalogPath"
+        }
+      ]
+    },
+    "console": {
+      "kb": "KB1999",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "%SystemRoot%\\Temp\\VeeamBackup\\",
+        "%SystemRoot%\\Temp\\VeeamBackupTemp\\",
+        "%SystemRoot%\\Temp\\veeamdumprecorder\\"
+      ],
+      "optionalPaths": [
+        {
+          "path": "C:\\VeeamFLR\\",
+          "option": "flr"
+        }
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\Backup and Replication\\Console\\"
+      ],
+      "perUserPaths": [
+        "AppData\\Local\\Veeam\\Backup\\"
+      ],
+      "note": "C:\\VeeamFLR\\ is optional (KB1999) and only excluded with consent."
+    },
+    "veeamOne": {
+      "kb": "KB2046",
+      "note": "KB2046 (Veeam ONE 13, as of 2026-01-05). The profile folder of the Veeam ONE service account is determined from the service. PostgreSQL is not listed in KB2046. Add a non-default performance cache path as an additional path.",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "C:\\PerfCache\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\Veeam ONE\\"
+      ],
+      "servicePaths": [
+        {
+          "subPath": "AppData\\Local\\Veeam\\",
+          "serviceDisplayNamePrefix": "Veeam ONE"
+        }
+      ]
+    },
+    "vb365": {
+      "kb": "KB3074",
+      "note": "KB3074 (up to 8.6, as of 2025-05-02). No extension exclusions. Add folders with repository databases as additional paths. PostgreSQL derived: for v8+, KB3074 refers to the PostgreSQL recommendations (exclude the data directory).",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "%ProgramFiles%\\PostgreSQL\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\Backup365\\",
+        "%ProgramFiles%\\PostgreSQL\\"
+      ]
+    },
+    "vro": {
+      "kb": "KB2763",
+      "note": "KB2763 (up to 13.1, as of 2024-05-28); 13.2 not yet listed",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\",
+        "%ProgramData%\\Veeam\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\",
+        "%ProgramFiles(x86)%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\"
+      ],
+      "registryPaths": [
+        {
+          "key": "HKLM:\\SOFTWARE\\Veeam\\Veeam Backup Catalog",
+          "value": "CatalogPath"
+        }
+      ]
+    },
+    "vspcServer": {
+      "kb": "KB2644",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\"
+      ],
+      "processDirs": [
+        "%ProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\"
+      ],
+      "note": "KB2644 (as of 2026-03-13)"
+    },
+    "vspcAgent": {
+      "kb": "KB2644",
+      "note": "KB2644 (as of 2026-03-13). \\\\localhost\\admin$\\Veeam\\ equals %SystemRoot%\\Veeam\\. The .msi entries of the KB are not processes and are omitted.",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles(x86)%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "%SystemRoot%\\Veeam\\",
+        "%SystemRoot%\\SystemTemp\\Veeam\\Veeam Availability Console\\"
+      ],
+      "servicePaths": [
+        {
+          "subPath": "AppData\\Local\\Temp\\Veeam\\Veeam Availability Console\\",
+          "serviceDisplayNamePrefix": "Veeam Management Agent"
+        }
+      ],
+      "processNames": [
+        {
+          "name": "VeeamAgentWindows.exe",
+          "searchDirs": [
+            "%ProgramFiles%\\Veeam\\"
+          ]
+        },
+        {
+          "name": "ManagementAgent.exe",
+          "searchDirs": [
+            "%ProgramFiles%\\Veeam\\"
+          ]
+        },
+        {
+          "name": "Veeam.MBP.DeploymentService.exe",
+          "searchDirs": [
+            "%ProgramFiles%\\Veeam\\",
+            "%SystemRoot%\\Veeam\\"
+          ]
+        }
+      ]
+    },
+    "agentWindows": {
+      "kb": "KB2034",
+      "paths": [
+        "%ProgramFiles%\\Veeam\\",
+        "%CommonProgramFiles%\\Veeam\\",
+        "%ProgramData%\\Veeam\\",
+        "%ProgramData%\\Veeam\\EndpointData\\VeeamBackup.db",
+        "%SystemRoot%\\Veeam\\Backup\\",
+        "%SystemRoot%\\VeeamLogShipper\\"
+      ],
+      "note": "KB2034 (up to 13.2, as of 2026-08-19). VeeamBackup.db only in standalone mode or with an agent-managed policy. VeeamLogShipper only with SQL log backup. Add backup folders of local targets as additional paths.",
+      "processes": [
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\Veeam.EndPoint.FLR.exe",
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\Veeam.EndPoint.Manager.exe",
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\Veeam.EndPoint.Recovery.exe",
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\Veeam.EndPoint.Service.exe",
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\Veeam.EndPoint.Tray.exe",
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\x64\\VeeamAgent.exe",
+        "%ProgramFiles%\\Veeam\\Endpoint Backup\\x86\\VeeamAgent.exe"
+      ]
+    },
+    "vb365Proxy": {
+      "kb": "KB3074",
+      "note": "Windows proxy. Add folders with repository databases as additional paths.",
+      "paths": [
+        "%SystemRoot%\\Veeam\\",
+        "%ProgramData%\\Veeam\\"
+      ]
+    }
+  },
+  "extensionSets": {
+    "repository": {
+      "kb": "KB1999",
+      "note": "Only on Windows repositories or components with a local repository (backup server and Cloud Connect server: question at the start). Extension exclusions apply to the whole system. The five temporary-file extensions that KB1999 lists with a wildcard are not used (no wildcards in exclusions).",
+      "extensions": [
+        "erm",
+        "flat",
+        "vab",
+        "vacm",
+        "vasm",
+        "vbk",
+        "vbk.tmp",
+        "vblob",
+        "vbm",
+        "vbm.temp",
+        "vcache",
+        "vib",
+        "vindex",
+        "vlb",
+        "vmdk",
+        "vom",
+        "vrb",
+        "vsb",
+        "vslice",
+        "vsm",
+        "vsource",
+        "vsourcecopy",
+        "vsourcetemp",
+        "vstore",
+        "vstorecopy",
+        "vstoretemp"
+      ]
+    }
+  },
+  "components": {
+    "BackupServer": {
+      "title": "Veeam Backup & Replication Server",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "vbrServer",
+        "threatHunter",
+        "logBackupService",
+        "veeamOneAgentOnVbr",
+        "mountService"
+      ],
+      "extensionSets": [
+        "repository"
+      ],
+      "extensionSetsCondition": "localRepository",
+      "detect": [
+        "Veeam Backup Server",
+        "Veeam Backup Service"
+      ]
+    },
+    "MountServer": {
+      "title": "Veeam Mount Server",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "installerService",
+        "transport",
+        "mountService",
+        "vPowerNfs",
+        "threatHunter"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Mount Service"
+      ]
+    },
+    "Proxy": {
+      "title": "Veeam Backup Proxy (VMware/Hyper-V)",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "installerService",
+        "transport",
+        "guestInteraction",
+        "cdpProxy",
+        "hyperVIntegration"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Hyper-V Integration Service",
+        "Veeam CDP Proxy Service"
+      ]
+    },
+    "Repository": {
+      "title": "Veeam Backup Repository (Windows)",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "installerService",
+        "transport",
+        "mountService",
+        "vPowerNfs"
+      ],
+      "extensionSets": [
+        "repository"
+      ],
+      "detect": []
+    },
+    "WAN": {
+      "title": "Veeam WAN Accelerator",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "installerService",
+        "transport",
+        "wanAccelerator"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam WAN Accelerator Service"
+      ]
+    },
+    "Tape": {
+      "title": "Veeam Tape Server",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "installerService",
+        "transport",
+        "tape"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Tape Access Service",
+        "Veeam Remote Tape Access Service"
+      ]
+    },
+    "CloudGateway": {
+      "title": "Veeam Cloud Gateway",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "installerService",
+        "transport",
+        "cloudGateway"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Cloud Connect Gateway",
+        "Veeam Gateway Service"
+      ]
+    },
+    "EnterpriseManager": {
+      "title": "Veeam Backup Enterprise Manager",
+      "kb": "KB1999",
+      "sets": [
+        "enterpriseManager"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Backup Enterprise Manager"
+      ]
+    },
+    "Console": {
+      "title": "Veeam Backup & Replication Console",
+      "kb": "KB1999",
+      "sets": [
+        "console"
+      ],
+      "extensionSets": [],
+      "detect": []
+    },
+    "VeeamONE": {
+      "title": "Veeam ONE Server",
+      "kb": "KB2046",
+      "sets": [
+        "veeamOne"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam ONE Monitoring Service",
+        "Veeam ONE Reporting Service"
+      ]
+    },
+    "VB365": {
+      "title": "Veeam Backup for Microsoft 365",
+      "kb": "KB3074",
+      "sets": [
+        "vb365"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Backup for Microsoft 365 Service"
+      ]
+    },
+    "VRO": {
+      "title": "Veeam Recovery Orchestrator",
+      "kb": "KB2763",
+      "sets": [
+        "vro"
+      ],
+      "extensionSets": [],
+      "detect": [
+        "Veeam Orchestrator Server Service"
+      ]
+    },
+    "VSPCServer": {
+      "title": "Veeam Service Provider Console (Server)",
+      "kb": "KB2644",
+      "sets": [
+        "vspcServer"
+      ],
+      "extensionSets": [],
+      "detect": [],
+      "detectPrefix": [
+        "Veeam Service Provider Console"
+      ]
+    },
+    "VSPCAgent": {
+      "title": "Veeam Service Provider Console Management Agent",
+      "kb": "KB2644",
+      "sets": [
+        "vspcAgent"
+      ],
+      "extensionSets": [],
+      "detect": [],
+      "detectPrefix": [
+        "Veeam Management Agent"
+      ]
+    },
+    "VCC": {
+      "title": "Veeam Cloud Connect Server",
+      "kb": "KB1999",
+      "sets": [
+        "infraCommon",
+        "vbrServer",
+        "threatHunter",
+        "logBackupService",
+        "veeamOneAgentOnVbr",
+        "mountService"
+      ],
+      "extensionSets": [
+        "repository"
+      ],
+      "extensionSetsCondition": "localRepository",
+      "detect": []
+    },
+    "Agent": {
+      "title": "Veeam Agent for Microsoft Windows",
+      "kb": "KB2034",
+      "sets": [
+        "agentWindows"
+      ],
+      "extensionSets": [],
+      "detect": [],
+      "detectPrefix": [
+        "Veeam Agent for Microsoft Windows"
+      ]
+    },
+    "VB365Proxy": {
+      "title": "Veeam Backup for Microsoft 365 Proxy (Windows)",
+      "kb": "KB3074",
+      "sets": [
+        "vb365Proxy"
+      ],
+      "extensionSets": [],
+      "detect": [],
+      "detectPrefix": [
+        "Veeam Backup Proxy for Microsoft 365"
+      ]
+    }
+  }
+}

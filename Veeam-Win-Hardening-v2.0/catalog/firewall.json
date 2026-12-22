@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 2,
+  "catalog": "firewall",
+  "description": "Optional, restricted inbound rules per component. Veeam creates the required rules during installation; the module checks them. Own rules (VWH - ...) are only created or updated with a remote address restriction (asked at the start of the run). Inbound ports of the respective component only; outbound traffic remains allowed. Rules with \"condition\": \"vro\" are only created when the backup server is connected to Veeam Recovery Orchestrator (question at the start).",
+  "verified": true,
+  "verificationNote": "Ports verified against the port pages of the Veeam Help Center (VBR 13.2, Veeam ONE 13.1, VB365 8.6, VRO 13.2, VSPC 9.3; retrieved 2026-12-01). Optional ports (9419, 80, 9080, 9399, 11731, NetBIOS) are deliberately not created. Rules with a note \"only ...\" cover optional features. Second check 2026-12-01: VBR ports (page as of 13.2), Enterprise Manager (page of 2026-11-30, build 13.2.0.193) and VRO ports confirmed; mount server 443 added. 2026-12-14: Backup server rules for the deployment of the Orchestrator agent (135, 445, 49152-65535) added from the VRO 13 ports page. Third check 2026-12-17: Enterprise Manager to Windows backup server (TCP 9392, dynamic RPC 49152-65535) added as own rules for the backup server.",
+  "sourcesVersion": {
+    "vbr": "13.2",
+    "veeamOne": "13.1",
+    "vb365": "8.6",
+    "vro": "13.2",
+    "vspc": "9.3",
+    "retrieved": "2026-12-01"
+  },
+  "ruleNamePrefix": "VWH",
+  "ruleGroup": "Veeam Win Hardening",
+  "veeamRulePrefix": "Veeam",
+  "components": {
+    "BackupServer": [
+      {
+        "name": "Web UI console REST",
+        "protocol": "TCP",
+        "localPorts": "443",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "REST listens on 443 from v13; 9419 backward compatibility only (not created)"
+      },
+      {
+        "name": "Console auto-update",
+        "protocol": "TCP",
+        "localPorts": "9420",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162,2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Agents Windows",
+        "protocol": "TCP",
+        "localPorts": "10005",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "only with managed Veeam Agents"
+      },
+      {
+        "name": "Agents Linux Mac",
+        "protocol": "TCP",
+        "localPorts": "10006",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "only with managed Veeam Agents"
+      },
+      {
+        "name": "CDP",
+        "protocol": "TCP",
+        "localPorts": "33034-33035",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "only with Veeam CDP"
+      },
+      {
+        "name": "Enterprise Manager",
+        "protocol": "TCP",
+        "localPorts": "9392",
+        "source": "Veeam Help Center, Enterprise Manager 13 Guide, Ports (Windows-based Enterprise Manager to a Windows backup server; retrieved 2026-12-17)",
+        "note": "initial connection of Veeam Backup Enterprise Manager to the backup server"
+      },
+      {
+        "name": "Enterprise Manager dynamic RPC",
+        "protocol": "TCP",
+        "localPorts": "49152-65535",
+        "source": "Veeam Help Center, Enterprise Manager 13 Guide, Ports (Windows-based Enterprise Manager to a Windows backup server; retrieved 2026-12-17)",
+        "note": "dynamic RPC range used by Veeam Backup Enterprise Manager"
+      },
+      {
+        "name": "VRO agent deployment RPC",
+        "protocol": "TCP",
+        "localPorts": "135",
+        "source": "Veeam Help Center, VRO 13 User Guide, Ports (build 13.2.0.224, retrieved 2026-12-14)",
+        "note": "only with Veeam Recovery Orchestrator (question at the start): deployment of the Orchestrator agent from the Orchestrator server",
+        "condition": "vro"
+      },
+      {
+        "name": "VRO agent deployment SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VRO 13 User Guide, Ports (build 13.2.0.224, retrieved 2026-12-14)",
+        "note": "only with Veeam Recovery Orchestrator (question at the start): deployment of the Orchestrator agent from the Orchestrator server",
+        "condition": "vro"
+      },
+      {
+        "name": "VRO agent deployment dynamic RPC",
+        "protocol": "TCP",
+        "localPorts": "49152-65535",
+        "source": "Veeam Help Center, VRO 13 User Guide, Ports (build 13.2.0.224, retrieved 2026-12-14)",
+        "note": "only with Veeam Recovery Orchestrator (question at the start): deployment of the Orchestrator agent from the Orchestrator server",
+        "condition": "vro"
+      }
+    ],
+    "MountServer": [
+      {
+        "name": "HTTPS Instant File Share Recovery",
+        "protocol": "TCP",
+        "localPorts": "443",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "only for Instant File Share Recovery"
+      },
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "not needed with the Veeam Deployment Kit"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "vPower NFS Service",
+        "protocol": "TCP",
+        "localPorts": "6161",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162,2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Mount Service",
+        "protocol": "TCP",
+        "localPorts": "6170",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "replaces 9401 from v12"
+      },
+      {
+        "name": "vPower NFS ESXi",
+        "protocol": "TCP",
+        "localPorts": "111,1058,1063,2049",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "If a port is in use, Veeam uses the next free one (1058+, 1063+, 2049+). Adjust the rule if it differs."
+      },
+      {
+        "name": "vPower NFS ESXi",
+        "protocol": "UDP",
+        "localPorts": "111,1058,1063,2049",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "see TCP"
+      }
+    ],
+    "Proxy": [
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "137-139 legacy only, not needed with the Deployment Kit"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162,2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Off-host and file server",
+        "protocol": "TCP",
+        "localPorts": "6210",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Hyper-V Integration",
+        "protocol": "TCP",
+        "localPorts": "6163",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Guest Interaction RPC",
+        "protocol": "TCP",
+        "localPorts": "135",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "guest interaction proxy only"
+      },
+      {
+        "name": "Guest Interaction Service",
+        "protocol": "TCP",
+        "localPorts": "6190",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "guest interaction proxy only"
+      },
+      {
+        "name": "CDP Proxy",
+        "protocol": "TCP",
+        "localPorts": "33032-33033,6182",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "CDP proxy only"
+      }
+    ],
+    "Repository": [
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "not needed with the Veeam Deployment Kit"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162,2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      }
+    ],
+    "WAN": [
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "not needed with the Veeam Deployment Kit"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "WAN Accelerator",
+        "protocol": "TCP",
+        "localPorts": "6164-6165",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "6165 between WAN accelerators"
+      },
+      {
+        "name": "WAN Global Cache",
+        "protocol": "TCP",
+        "localPorts": "6220",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "Tenant traffic control, Veeam Cloud Connect environments only"
+      }
+    ],
+    "Tape": [
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "not needed with the Veeam Deployment Kit"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162,2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Tape Service",
+        "protocol": "TCP",
+        "localPorts": "6166",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      }
+    ],
+    "EnterpriseManager": [
+      {
+        "name": "Web UI HTTPS",
+        "protocol": "TCP",
+        "localPorts": "9443",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "9080 (HTTP) not created"
+      },
+      {
+        "name": "REST HTTPS",
+        "protocol": "TCP",
+        "localPorts": "9398",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "9399 (HTTP) not created; 9394 internal"
+      }
+    ],
+    "CloudGateway": [
+      {
+        "name": "RPC",
+        "protocol": "TCP",
+        "localPorts": "135",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Cloud Gateway",
+        "protocol": "TCP",
+        "localPorts": "6168",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Cloud Connect",
+        "protocol": "TCP",
+        "localPorts": "6180",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Cloud Connect",
+        "protocol": "UDP",
+        "localPorts": "6180",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Network Extension",
+        "protocol": "UDP",
+        "localPorts": "1195",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "NEA only"
+      },
+      {
+        "name": "CDP",
+        "protocol": "TCP",
+        "localPorts": "33032-33033",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "Cloud Connect CDP only"
+      }
+    ],
+    "VCC": [
+      {
+        "name": "Cloud Connect Service",
+        "protocol": "TCP",
+        "localPorts": "6169",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Cloud Connect Transport",
+        "protocol": "TCP",
+        "localPorts": "8190-8191",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Cloud Connect Agents",
+        "protocol": "TCP",
+        "localPorts": "6185",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "CDP",
+        "protocol": "TCP",
+        "localPorts": "33034-33035",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Remote Access Console",
+        "protocol": "TCP",
+        "localPorts": "9392",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Cloud Connect Portal",
+        "protocol": "TCP",
+        "localPorts": "10003",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "VSPC Agent Transfer",
+        "protocol": "TCP",
+        "localPorts": "2500-5000",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      }
+    ],
+    "Agent": [
+      {
+        "name": "RPC",
+        "protocol": "TCP",
+        "localPorts": "135",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Installer Service",
+        "protocol": "TCP",
+        "localPorts": "6160",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Data Mover",
+        "protocol": "TCP",
+        "localPorts": "6162,2500-3300",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      },
+      {
+        "name": "Log Shipping",
+        "protocol": "TCP",
+        "localPorts": "6167",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)",
+        "note": "SQL transaction logs only"
+      },
+      {
+        "name": "Agent Service",
+        "protocol": "TCP",
+        "localPorts": "6184-6195",
+        "source": "Veeam Help Center, VBR 13 User Guide, Ports (as of 13.2, retrieved 2026-12-01)"
+      }
+    ],
+    "VeeamONE": [
+      {
+        "name": "Web Client",
+        "protocol": "TCP",
+        "localPorts": "1239",
+        "source": "Veeam Help Center, Veeam ONE 13.1 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "Veeam ONE Server",
+        "protocol": "TCP",
+        "localPorts": "2805",
+        "source": "Veeam Help Center, Veeam ONE 13.1 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "Veeam ONE Agent",
+        "protocol": "TCP",
+        "localPorts": "2741",
+        "source": "Veeam Help Center, Veeam ONE 13.1 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, Veeam ONE 13.1 Deployment Guide, Ports (retrieved 2026-12-01)",
+        "note": "139/137 (NetBIOS) not created, NetBIOS is hardened"
+      }
+    ],
+    "VB365": [
+      {
+        "name": "Backup Service",
+        "protocol": "TCP",
+        "localPorts": "9191",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "REST API",
+        "protocol": "TCP",
+        "localPorts": "4443",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)",
+        "note": "REST and restore portal"
+      },
+      {
+        "name": "Console",
+        "protocol": "TCP",
+        "localPorts": "9194",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "NATS",
+        "protocol": "TCP",
+        "localPorts": "4222",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)",
+        "note": "only if NATS runs on this server"
+      },
+      {
+        "name": "PostgreSQL",
+        "protocol": "TCP",
+        "localPorts": "5432",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)",
+        "note": "only if PostgreSQL runs on this server and proxies connect to it"
+      }
+    ],
+    "VB365Proxy": [
+      {
+        "name": "Proxy Service",
+        "protocol": "TCP",
+        "localPorts": "9193",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VB365 8.6 User Guide, Ports (retrieved 2026-12-01)"
+      }
+    ],
+    "VRO": [
+      {
+        "name": "Web UI",
+        "protocol": "TCP",
+        "localPorts": "443",
+        "source": "Veeam Help Center, VRO 13.2 Deployment Guide, Ports (retrieved 2026-12-01)",
+        "note": "from VBR servers to the Orchestrator agents"
+      },
+      {
+        "name": "Agent deployment",
+        "protocol": "TCP",
+        "localPorts": "8888",
+        "source": "Veeam Help Center, VRO 13.2 Deployment Guide, Ports (retrieved 2026-12-01)",
+        "note": "from VBR servers to deploy the Orchestrator agents"
+      },
+      {
+        "name": "Orchestrator Server Service",
+        "protocol": "TCP",
+        "localPorts": "12348",
+        "source": "Veeam Help Center, VRO 13.2 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "Orchestrator UI",
+        "protocol": "TCP",
+        "localPorts": "9898",
+        "source": "Veeam Help Center, VRO 13.2 Deployment Guide, Ports (retrieved 2026-12-01)",
+        "note": "User browsers"
+      },
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VRO 13.2 Deployment Guide, Ports (retrieved 2026-12-01)",
+        "note": "Veeam ONE client to the embedded Veeam ONE (139 not created)"
+      },
+      {
+        "name": "Veeam ONE Web Client",
+        "protocol": "TCP",
+        "localPorts": "1239",
+        "source": "Veeam Help Center, VRO 13.2 Deployment Guide, Ports (retrieved 2026-12-01)"
+      }
+    ],
+    "VSPCServer": [
+      {
+        "name": "Server Component",
+        "protocol": "TCP",
+        "localPorts": "1989",
+        "source": "Veeam Help Center, VSPC 9.3 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "Management Agents",
+        "protocol": "TCP",
+        "localPorts": "9999",
+        "source": "Veeam Help Center, VSPC 9.3 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "Web UI",
+        "protocol": "TCP",
+        "localPorts": "1280",
+        "source": "Veeam Help Center, VSPC 9.3 Deployment Guide, Ports (retrieved 2026-12-01)"
+      }
+    ],
+    "VSPCAgent": [
+      {
+        "name": "SMB",
+        "protocol": "TCP",
+        "localPorts": "445",
+        "source": "Veeam Help Center, VSPC 9.3 Deployment Guide, Ports (retrieved 2026-12-01)"
+      },
+      {
+        "name": "RPC",
+        "protocol": "TCP",
+        "localPorts": "135",
+        "source": "Veeam Help Center, VSPC 9.3 Deployment Guide, Ports (retrieved 2026-12-01)",
+        "note": "plus dynamic RPC ports for remote installation (not created)"
+      },
+      {
+        "name": "Management Agent",
+        "protocol": "TCP",
+        "localPorts": "9999",
+        "source": "Veeam Help Center, VSPC 9.3 Deployment Guide, Ports (retrieved 2026-12-01)"
+      }
+    ],
+    "Console": []
+  }
+}
